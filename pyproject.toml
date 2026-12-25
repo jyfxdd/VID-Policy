@@ -1,0 +1,30 @@
+[build-system]
+requires = ["setuptools>=68.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "vid-policy"
+version = "1.0.0"
+description = "Official implementation of VID-Policy: Scaling Vision-Language-Action Models with Video Generative Priors (ICLR 2027)"
+readme = "README.md"
+license = { file = "LICENSE" }
+authors = [
+  { name = "Zhiyu Zhu" },
+  { name = "Xu Dong Zhang" },
+]
+requires-python = ">=3.10"
+dependencies = [
+  "torch>=2.3.0",
+  "numpy>=1.24.0",
+  "Pillow>=10.0.0",
+  "omegaconf>=2.3.0",
+  "PyYAML>=6.0",
+  "accelerate>=0.30.0",
+]
+
+[project.urls]
+Homepage = "https://github.com/jyfxdd/VID-Policy"
+Releases = "https://github.com/jyfxdd/VID-Policy/releases"
+
+[tool.setuptools.packages.find]
+include = ["vid_policy*"]

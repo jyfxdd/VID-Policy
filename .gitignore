@@ -1,0 +1,30 @@
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+dist/
+build/
+.pytest_cache/
+.venv/
+venv/
+
+# Large checkpoints and runtime caches (download from GitHub Releases)
+*.pt
+*.pth
+*.safetensors
+*.ckpt
+*.bin
+outputs/
+runs/
+checkpoints/
+cache/
+h3_input/
+h3_features/
+wandb/
+kernel_meta/
+
+# OS / IDE
+.DS_Store
+.vscode/
+.idea/
+*.log
