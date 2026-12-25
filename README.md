@@ -52,6 +52,7 @@ Full **RoboCasa-GR1-Tabletop** evaluation across all 24 tasks × 50 fixed-seed e
 | **VID-Policy (20% data)**, video ON | 81.40M | **72.33** (868 / 1,200) |
 | **VID-Policy (50% data)**, video ON | 81.40M | **73.33** (880 / 1,200) |
 
+> **Per-task breakdown & seed manifest:** Full 24-task success rates and fixed-seed protocol (`seeds 0..49` per task) are available in [`results/robocasa_gr1_24x50_results.csv`](results/robocasa_gr1_24x50_results.csv) and [`results/robocasa_gr1_24x50_results.json`](results/robocasa_gr1_24x50_results.json).  
 > **Inference efficiency (Appendix F.1):** Combining 4-frame batching, vectorized indexing, and static-context caching (`--optimize-h3`) reduces MiniMax-H3 core latency from `1.171 s` to **`0.308 s` (`3.80×`)** and cuts mean closed-loop episode wall time by **`19.9%`** vs. Native WALA (`55.55 s` vs. `69.33 s`, `10/10` success on matched episodes).
 
 ---
@@ -145,23 +146,76 @@ python scripts/eval_robocasa.py \
 
 ---
 
+## Additional Modules
+
+### History-Content Controls (Section 4.4 / Table 6)
+
+`vid_policy/mechanism_probe.py` implements paired language-side attention interventions (`on`, `off`, `gate_zero`, `v_zero`, `k_only_shuffle`, `kv_joint_shuffle`, `equal_rms_noise`, `gate_half`, `gate_double`, `repeat_current`, `wrong_prompt`, `mismatch`) to probe how video history representations affect action predictions:
+
+```python
+from vid_policy.mechanism_probe import MODES, paired
+
+results = paired(
+    model,
+    example,
+    seed=0,
+    modes=("on", "off", "gate_zero", "equal_rms_noise", "k_only_shuffle", "kv_joint_shuffle"),
+)
+```
+
+### Qwen3.5-0.8B Dynamic Router (Appendix F / Tables S6–S7)
+
+`vid_policy/router/` provides the frozen Qwen3.5-0.8B selector with rank-8 LoRA on layers `{3, 7, 11, 15, 19, 23}` and chunk-level routing schedulers (`k1`, `k3`, `score_budget`):
+
+```bash
+python scripts/train_qwen_router.py \
+  --model /path/to/Qwen3.5-0.8B \
+  --data /path/to/router_dataset \
+  --output ./outputs/qwen_router
+```
+
+```python
+from vid_policy.router import DynamicRouterScheduler, policy_branch
+
+scheduler = DynamicRouterScheduler(strategy="score_budget", threshold=0.5)
+decision = scheduler.step(query_router_fn)
+with policy_branch(model, choose_h3=decision.choose_h3):
+    action = model.predict_action([example])
+```
+
+### DIAL + MiniMax-H3 Receiver (Section 4.1 / Table 1)
+
+`vid_policy/dial/` and `configs/dial_h3_train.yaml` provide the decoupled gated-additive K/V projector, Qwen2.5-VL-3B injection hooks (layers 12–23), and scoped LoRA utilities for the DIAL receiver architecture (`37.86M` trainable parameters: `21.08M` projector & gates + `16.78M` LoRA). Reference screen results on RoboCasa-GR1 (24 tasks × 5 episodes): Native DIAL `76.7%`, VID-Policy OFF `75.0%`, INT8 `75.8%`, BF16 `80.8%`.
+
+---
+
 ## Project Structure
 
 ```text
 VID-Policy/
 ├── assets/                   # Overview and method figures
-├── configs/                  # Training configuration (WALA + H3, rank-32 LoRA)
+├── configs/
+│   ├── wala_h3_r32_train.yaml # WALA + MiniMax-H3 (rank-32 LoRA) config
+│   ├── dial_h3_train.yaml     # DIAL + MiniMax-H3 receiver config
+│   └── qwen_router.yaml       # Qwen3.5-0.8B dynamic router config
+├── results/
+│   ├── robocasa_gr1_24x50_results.csv   # 24-task RoboCasa-GR1 breakdown
+│   └── robocasa_gr1_24x50_results.json  # Per-task results & seed manifest
 ├── vid_policy/
 │   ├── h3_language_fusion.py # 12-layer gated additive attention + rank-32 VLM-LoRA
 │   ├── h3_visual_fusion.py   # Visual-attention variant & prompt routing
+│   ├── mechanism_probe.py    # Paired history-content control probes (Table 6)
 │   ├── checkpoint_utils.py   # Delta checkpoint loading, saving & SHA-256 verification
 │   ├── wala_patch.py         # Non-invasive hook onto upstream WALA
+│   ├── dial/                 # DIAL (Qwen2.5-VL-3B) projector, KV hooks & LoRA helpers
+│   ├── router/               # Qwen3.5-0.8B dynamic router & K1/K3/Score-Budget schedulers
 │   └── h3_runtime/           # In-process H3 extractor, static-context cache & ComfyUI node
 ├── scripts/
-│   ├── train_wala_h3.py      # Multi-GPU / Multi-NPU training script
+│   ├── train_wala_h3.py      # Multi-GPU / Multi-NPU WALA+H3 training script
+│   ├── train_qwen_router.py  # Qwen3.5-0.8B dynamic router training script
 │   ├── infer_demo.py         # Single-chunk inference demo
 │   └── eval_robocasa.py      # RoboCasa-GR1-Tabletop 24×50 evaluation harness
-└── tests/                    # Prompt & structure unit tests
+└── tests/                    # Prompt, module, and results unit tests
 ```
 
 ---

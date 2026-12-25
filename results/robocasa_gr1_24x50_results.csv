@@ -1,0 +1,26 @@
+task_id,task_name,episodes,native_wala_successes,native_wala_sr_pct,vid_policy_20pct_successes,vid_policy_20pct_sr_pct,vid_policy_50pct_successes,vid_policy_50pct_sr_pct,delta_50pct_vs_native_pp
+0,PnPCupToDrawerClose,50,33,66.00,25,50.00,29,58.00,-8.00
+1,PnPPotatoToMicrowaveClose,50,36,72.00,39,78.00,36,72.00,+0.00
+2,PnPMilkToMicrowaveClose,50,38,76.00,38,76.00,41,82.00,+6.00
+3,PnPBottleToCabinetClose,50,38,76.00,36,72.00,42,84.00,+8.00
+4,PnPWineToCabinetClose,50,40,80.00,34,68.00,37,74.00,-6.00
+5,PnPCanToDrawerClose,50,46,92.00,44,88.00,43,86.00,-6.00
+6,PosttrainPnPNovelFromCuttingboardToBasketSplitA,50,44,88.00,44,88.00,45,90.00,+2.00
+7,PosttrainPnPNovelFromCuttingboardToCardboardboxSplitA,50,30,60.00,31,62.00,28,56.00,-4.00
+8,PosttrainPnPNovelFromCuttingboardToPanSplitA,50,49,98.00,49,98.00,49,98.00,+0.00
+9,PosttrainPnPNovelFromCuttingboardToPotSplitA,50,43,86.00,45,90.00,46,92.00,+6.00
+10,PosttrainPnPNovelFromCuttingboardToTieredbasketSplitA,50,23,46.00,29,58.00,27,54.00,+8.00
+11,PosttrainPnPNovelFromPlacematToBasketSplitA,50,35,70.00,37,74.00,37,74.00,+4.00
+12,PosttrainPnPNovelFromPlacematToBowlSplitA,50,31,62.00,35,70.00,32,64.00,+2.00
+13,PosttrainPnPNovelFromPlacematToPlateSplitA,50,30,60.00,28,56.00,27,54.00,-6.00
+14,PosttrainPnPNovelFromPlacematToTieredshelfSplitA,50,21,42.00,23,46.00,24,48.00,+6.00
+15,PosttrainPnPNovelFromPlateToBowlSplitA,50,27,54.00,30,60.00,33,66.00,+12.00
+16,PosttrainPnPNovelFromPlateToCardboardboxSplitA,50,28,56.00,33,66.00,33,66.00,+10.00
+17,PosttrainPnPNovelFromPlateToPanSplitA,50,24,48.00,23,46.00,31,62.00,+14.00
+18,PosttrainPnPNovelFromPlateToPlateSplitA,50,43,86.00,46,92.00,44,88.00,+2.00
+19,PosttrainPnPNovelFromTrayToCardboardboxSplitA,50,40,80.00,38,76.00,39,78.00,-2.00
+20,PosttrainPnPNovelFromTrayToPlateSplitA,50,44,88.00,47,94.00,45,90.00,+2.00
+21,PosttrainPnPNovelFromTrayToPotSplitA,50,46,92.00,46,92.00,47,94.00,+2.00
+22,PosttrainPnPNovelFromTrayToTieredbasketSplitA,50,40,80.00,40,80.00,43,86.00,+6.00
+23,PosttrainPnPNovelFromTrayToTieredshelfSplitA,50,17,34.00,28,56.00,22,44.00,+10.00
+TOTAL,All 24 tasks,1200,846,70.50,868,72.33,880,73.33,+2.83

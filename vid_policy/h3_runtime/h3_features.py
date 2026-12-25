@@ -16,9 +16,8 @@ import torch
 def _capture_block_indices() -> tuple[int, ...]:
     """Return the ordered H3 blocks captured by one clean partial forward.
 
-    ``H3_BLOCK_CAPTURE_INDICES`` is the multi-block protocol.  The legacy
-    scalar remains supported so existing block0/block16 runs keep their exact
-    behavior when the new variable is absent.
+    ``H3_BLOCK_CAPTURE_INDICES`` is the multi-block protocol.  The single-block
+    scalar remains supported when the multi-block variable is absent.
     """
     raw_many = os.environ.get("H3_BLOCK_CAPTURE_INDICES", "").strip()
     if raw_many:

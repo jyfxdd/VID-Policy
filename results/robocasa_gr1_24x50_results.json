@@ -1,0 +1,75 @@
+{
+  "benchmark": "RoboCasa-GR1-Tabletop",
+  "num_tasks": 24,
+  "episodes_per_task": 50,
+  "total_episodes": 1200,
+  "seed_protocol": {
+    "seeds_per_task": [
+      0, 1, 2, 3, 4, 5, 6, 7, 8, 9,
+      10, 11, 12, 13, 14, 15, 16, 17, 18, 19,
+      20, 21, 22, 23, 24, 25, 26, 27, 28, 29,
+      30, 31, 32, 33, 34, 35, 36, 37, 38, 39,
+      40, 41, 42, 43, 44, 45, 46, 47, 48, 49
+    ],
+    "description": "50 fixed deterministic task-seed episodes (seeds 0..49) per task across all 24 RoboCasa-GR1-Tabletop tasks."
+  },
+  "aggregate": {
+    "native_wala": {
+      "successes": 846,
+      "episodes": 1200,
+      "sr": 0.705,
+      "sr_pct": 70.5,
+      "normal_approx_95ci": [0.6792, 0.7308]
+    },
+    "vid_policy_20pct_step12000": {
+      "checkpoint": "vid_policy_wala_h3_step12000.pt",
+      "checkpoint_sha256": "d859aa3d92651a2b1cb5af673227d7d044131cb75ea3ec526980ee9cbe3634ad",
+      "successes": 868,
+      "episodes": 1200,
+      "sr": 0.7233,
+      "sr_pct": 72.33,
+      "h3_precision": "MiniMax-H3-FL2VA-INT8-convrot"
+    },
+    "vid_policy_50pct_step25400": {
+      "checkpoint": "vid_policy_wala_h3_step25400.pt",
+      "checkpoint_sha256": "819bcbca90a5cef991c20d8f7f2f3ca3d863366b05be4e6e0f9ff5dca128f88e",
+      "successes": 880,
+      "episodes": 1200,
+      "sr": 0.7333,
+      "sr_pct": 73.33,
+      "normal_approx_95ci": [0.7083, 0.7584],
+      "h3_precision": "MiniMax-H3-FL2VA-INT8-convrot"
+    },
+    "task_level_comparison_50pct_vs_native": {
+      "improved": 16,
+      "worse": 6,
+      "tied": 2
+    }
+  },
+  "per_task": [
+    {"task_id": 0, "task_name": "PnPCupToDrawerClose", "episodes": 50, "native_wala_successes": 33, "native_wala_sr": 0.66, "vid_policy_20pct_successes": 25, "vid_policy_20pct_sr": 0.50, "vid_policy_50pct_successes": 29, "vid_policy_50pct_sr": 0.58, "delta_50pct_vs_native_pp": -8.0},
+    {"task_id": 1, "task_name": "PnPPotatoToMicrowaveClose", "episodes": 50, "native_wala_successes": 36, "native_wala_sr": 0.72, "vid_policy_20pct_successes": 39, "vid_policy_20pct_sr": 0.78, "vid_policy_50pct_successes": 36, "vid_policy_50pct_sr": 0.72, "delta_50pct_vs_native_pp": 0.0},
+    {"task_id": 2, "task_name": "PnPMilkToMicrowaveClose", "episodes": 50, "native_wala_successes": 38, "native_wala_sr": 0.76, "vid_policy_20pct_successes": 38, "vid_policy_20pct_sr": 0.76, "vid_policy_50pct_successes": 41, "vid_policy_50pct_sr": 0.82, "delta_50pct_vs_native_pp": 6.0},
+    {"task_id": 3, "task_name": "PnPBottleToCabinetClose", "episodes": 50, "native_wala_successes": 38, "native_wala_sr": 0.76, "vid_policy_20pct_successes": 36, "vid_policy_20pct_sr": 0.72, "vid_policy_50pct_successes": 42, "vid_policy_50pct_sr": 0.84, "delta_50pct_vs_native_pp": 8.0},
+    {"task_id": 4, "task_name": "PnPWineToCabinetClose", "episodes": 50, "native_wala_successes": 40, "native_wala_sr": 0.80, "vid_policy_20pct_successes": 34, "vid_policy_20pct_sr": 0.68, "vid_policy_50pct_successes": 37, "vid_policy_50pct_sr": 0.74, "delta_50pct_vs_native_pp": -6.0},
+    {"task_id": 5, "task_name": "PnPCanToDrawerClose", "episodes": 50, "native_wala_successes": 46, "native_wala_sr": 0.92, "vid_policy_20pct_successes": 44, "vid_policy_20pct_sr": 0.88, "vid_policy_50pct_successes": 43, "vid_policy_50pct_sr": 0.86, "delta_50pct_vs_native_pp": -6.0},
+    {"task_id": 6, "task_name": "PosttrainPnPNovelFromCuttingboardToBasketSplitA", "episodes": 50, "native_wala_successes": 44, "native_wala_sr": 0.88, "vid_policy_20pct_successes": 44, "vid_policy_20pct_sr": 0.88, "vid_policy_50pct_successes": 45, "vid_policy_50pct_sr": 0.90, "delta_50pct_vs_native_pp": 2.0},
+    {"task_id": 7, "task_name": "PosttrainPnPNovelFromCuttingboardToCardboardboxSplitA", "episodes": 50, "native_wala_successes": 30, "native_wala_sr": 0.60, "vid_policy_20pct_successes": 31, "vid_policy_20pct_sr": 0.62, "vid_policy_50pct_successes": 28, "vid_policy_50pct_sr": 0.56, "delta_50pct_vs_native_pp": -4.0},
+    {"task_id": 8, "task_name": "PosttrainPnPNovelFromCuttingboardToPanSplitA", "episodes": 50, "native_wala_successes": 49, "native_wala_sr": 0.98, "vid_policy_20pct_successes": 49, "vid_policy_20pct_sr": 0.98, "vid_policy_50pct_successes": 49, "vid_policy_50pct_sr": 0.98, "delta_50pct_vs_native_pp": 0.0},
+    {"task_id": 9, "task_name": "PosttrainPnPNovelFromCuttingboardToPotSplitA", "episodes": 50, "native_wala_successes": 43, "native_wala_sr": 0.86, "vid_policy_20pct_successes": 45, "vid_policy_20pct_sr": 0.90, "vid_policy_50pct_successes": 46, "vid_policy_50pct_sr": 0.92, "delta_50pct_vs_native_pp": 6.0},
+    {"task_id": 10, "task_name": "PosttrainPnPNovelFromCuttingboardToTieredbasketSplitA", "episodes": 50, "native_wala_successes": 23, "native_wala_sr": 0.46, "vid_policy_20pct_successes": 29, "vid_policy_20pct_sr": 0.58, "vid_policy_50pct_successes": 27, "vid_policy_50pct_sr": 0.54, "delta_50pct_vs_native_pp": 8.0},
+    {"task_id": 11, "task_name": "PosttrainPnPNovelFromPlacematToBasketSplitA", "episodes": 50, "native_wala_successes": 35, "native_wala_sr": 0.70, "vid_policy_20pct_successes": 37, "vid_policy_20pct_sr": 0.74, "vid_policy_50pct_successes": 37, "vid_policy_50pct_sr": 0.74, "delta_50pct_vs_native_pp": 4.0},
+    {"task_id": 12, "task_name": "PosttrainPnPNovelFromPlacematToBowlSplitA", "episodes": 50, "native_wala_successes": 31, "native_wala_sr": 0.62, "vid_policy_20pct_successes": 35, "vid_policy_20pct_sr": 0.70, "vid_policy_50pct_successes": 32, "vid_policy_50pct_sr": 0.64, "delta_50pct_vs_native_pp": 2.0},
+    {"task_id": 13, "task_name": "PosttrainPnPNovelFromPlacematToPlateSplitA", "episodes": 50, "native_wala_successes": 30, "native_wala_sr": 0.60, "vid_policy_20pct_successes": 28, "vid_policy_20pct_sr": 0.56, "vid_policy_50pct_successes": 27, "vid_policy_50pct_sr": 0.54, "delta_50pct_vs_native_pp": -6.0},
+    {"task_id": 14, "task_name": "PosttrainPnPNovelFromPlacematToTieredshelfSplitA", "episodes": 50, "native_wala_successes": 21, "native_wala_sr": 0.42, "vid_policy_20pct_successes": 23, "vid_policy_20pct_sr": 0.46, "vid_policy_50pct_successes": 24, "vid_policy_50pct_sr": 0.48, "delta_50pct_vs_native_pp": 6.0},
+    {"task_id": 15, "task_name": "PosttrainPnPNovelFromPlateToBowlSplitA", "episodes": 50, "native_wala_successes": 27, "native_wala_sr": 0.54, "vid_policy_20pct_successes": 30, "vid_policy_20pct_sr": 0.60, "vid_policy_50pct_successes": 33, "vid_policy_50pct_sr": 0.66, "delta_50pct_vs_native_pp": 12.0},
+    {"task_id": 16, "task_name": "PosttrainPnPNovelFromPlateToCardboardboxSplitA", "episodes": 50, "native_wala_successes": 28, "native_wala_sr": 0.56, "vid_policy_20pct_successes": 33, "vid_policy_20pct_sr": 0.66, "vid_policy_50pct_successes": 33, "vid_policy_50pct_sr": 0.66, "delta_50pct_vs_native_pp": 10.0},
+    {"task_id": 17, "task_name": "PosttrainPnPNovelFromPlateToPanSplitA", "episodes": 50, "native_wala_successes": 24, "native_wala_sr": 0.48, "vid_policy_20pct_successes": 23, "vid_policy_20pct_sr": 0.46, "vid_policy_50pct_successes": 31, "vid_policy_50pct_sr": 0.62, "delta_50pct_vs_native_pp": 14.0},
+    {"task_id": 18, "task_name": "PosttrainPnPNovelFromPlateToPlateSplitA", "episodes": 50, "native_wala_successes": 43, "native_wala_sr": 0.86, "vid_policy_20pct_successes": 46, "vid_policy_20pct_sr": 0.92, "vid_policy_50pct_successes": 44, "vid_policy_50pct_sr": 0.88, "delta_50pct_vs_native_pp": 2.0},
+    {"task_id": 19, "task_name": "PosttrainPnPNovelFromTrayToCardboardboxSplitA", "episodes": 50, "native_wala_successes": 40, "native_wala_sr": 0.80, "vid_policy_20pct_successes": 38, "vid_policy_20pct_sr": 0.76, "vid_policy_50pct_successes": 39, "vid_policy_50pct_sr": 0.78, "delta_50pct_vs_native_pp": -2.0},
+    {"task_id": 20, "task_name": "PosttrainPnPNovelFromTrayToPlateSplitA", "episodes": 50, "native_wala_successes": 44, "native_wala_sr": 0.88, "vid_policy_20pct_successes": 47, "vid_policy_20pct_sr": 0.94, "vid_policy_50pct_successes": 45, "vid_policy_50pct_sr": 0.90, "delta_50pct_vs_native_pp": 2.0},
+    {"task_id": 21, "task_name": "PosttrainPnPNovelFromTrayToPotSplitA", "episodes": 50, "native_wala_successes": 46, "native_wala_sr": 0.92, "vid_policy_20pct_successes": 46, "vid_policy_20pct_sr": 0.92, "vid_policy_50pct_successes": 47, "vid_policy_50pct_sr": 0.94, "delta_50pct_vs_native_pp": 2.0},
+    {"task_id": 22, "task_name": "PosttrainPnPNovelFromTrayToTieredbasketSplitA", "episodes": 50, "native_wala_successes": 40, "native_wala_sr": 0.80, "vid_policy_20pct_successes": 40, "vid_policy_20pct_sr": 0.80, "vid_policy_50pct_successes": 43, "vid_policy_50pct_sr": 0.86, "delta_50pct_vs_native_pp": 6.0},
+    {"task_id": 23, "task_name": "PosttrainPnPNovelFromTrayToTieredshelfSplitA", "episodes": 50, "native_wala_successes": 17, "native_wala_sr": 0.34, "vid_policy_20pct_successes": 28, "vid_policy_20pct_sr": 0.56, "vid_policy_50pct_successes": 22, "vid_policy_50pct_sr": 0.44, "delta_50pct_vs_native_pp": 10.0}
+  ]
+}

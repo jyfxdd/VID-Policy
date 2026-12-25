@@ -1,0 +1,54 @@
+# VID-Policy: DIAL (Qwen2.5-VL-3B) + MiniMax-H3 Receiver Configuration
+# Corresponds to Section 4.1 / Table 1 (37.86M trainable: 21.08M projector & gates + 16.78M LoRA)
+
+model:
+  receiver_family: "dial"
+  dial_checkpoint: "/path/to/dial_gr1_checkpoint"
+  base_vlm: "/path/to/Qwen2.5-VL-3B-Instruct"
+  num_layers: 36
+  num_kv_heads: 2
+  head_dim: 128
+
+video_prior:
+  backbone: "minimax_h3_fl2va"
+  precision: "bf16"  # options: bf16 | int8
+  h3_model_root: "/path/to/MiniMax-H3"
+  comfyui_root: "/path/to/ComfyUI"
+  history_offsets: [-6, -4, -2, 0]
+  block_index: 36  # Table 1 BF16 precision screen (also supports 16 for intermediate layer)
+  num_prefix_tokens: 64
+  video_hidden_dim: 5376
+  tau_diff: 1000.0
+
+injection:
+  mode: "gated_additive_attention"
+  enabled_layers: [12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23]
+  shared_hidden_dim: 512
+  goal_hidden_dim: 2048
+  kv_magnitude_align: true
+  kv_magnitude_align_init: 1.0
+  learnable_gate: true
+  linear_gate_output: true
+  gate_init: 0.0
+
+lora:
+  enabled: true
+  rank: 32
+  alpha: 32
+  dropout: 0.0
+  dial_layers: [24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35]
+  adapter_name: "vla_lora"
+
+training:
+  dataset_root: "/path/to/robocasa_gr1_dataset"
+  output_dir: "./outputs/dial_h3"
+  seed: 20260730
+  effective_batch_size: 96
+  learning_rate: 1.0e-4
+  weight_decay: 0.01
+
+# Reference results on the 24-task x 5-episode DIAL development screen (Table 1):
+#   Native DIAL reference : 76.7%
+#   VID-Policy (OFF)      : 75.0%
+#   VID-Policy (INT8)     : 75.8%
+#   VID-Policy (BF16)     : 80.8%

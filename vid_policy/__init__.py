@@ -16,6 +16,7 @@ from vid_policy.h3_language_fusion import (
     H3WALALanguage,
 )
 from vid_policy.checkpoint_utils import load_vid_policy_delta, sha256_file
+from vid_policy.mechanism_probe import MODES as PROBE_MODES, instrument as instrument_probe, paired as run_paired_probe
 from vid_policy.wala_patch import attach_vid_policy
 
 __all__ = [
@@ -33,4 +34,7 @@ __all__ = [
     "load_vid_policy_delta",
     "sha256_file",
     "attach_vid_policy",
+    "PROBE_MODES",
+    "instrument_probe",
+    "run_paired_probe",
 ]

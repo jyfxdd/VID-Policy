@@ -1,0 +1,28 @@
+# Qwen3.5-0.8B Dynamic Router Configuration (Appendix F / Tables S6-S7)
+
+model:
+  base_model: "/path/to/Qwen3.5-0.8B"
+  dtype: "bfloat16"
+  image_pixels: [256, 256]
+  lora_rank: 8
+  adapted_layers: [3, 7, 11, 15, 19, 23]
+  target_projections: ["q_proj", "k_proj", "v_proj", "o_proj"]
+
+routing:
+  strategy: "score_budget"  # options: k1 | k3 | score_budget | always_h3 | always_native
+  threshold: 0.5            # used by score_budget: s_t = softmax([z_N, z_H])[1] > threshold
+
+training:
+  data_root: "/path/to/router_dataset"
+  output_dir: "./outputs/qwen_router"
+  epochs: 2
+  micro_batch: 8
+  global_batch: 256
+  learning_rate: 1.0e-4
+  warmup_fraction: 0.05
+  seed: 42
+
+# Reference routing performance (Table S7):
+#   K1 (every chunk)     : 75.0% H3 invocation rate
+#   K3 (every 3 chunks)  : 87.5% H3 invocation rate
+#   Score-Budget         : 37.5% H3 invocation rate, 75.83% SR, 1.057 s/req
