@@ -1,16 +1,14 @@
-"""Clean training entry point for VID-Policy (WALA + MiniMax-H3, rank-32 VLM-LoRA).
+"""Training script for VID-Policy (WALA + MiniMax-H3, rank-32 VLM-LoRA).
 
-Supports both CUDA GPUs and Ascend 910B NPUs via Hugging Face Accelerate.
-Preserves WALA's exact original objective (action + alignment + decode losses)
-while updating only the 81,395,724 VID-Policy parameters:
+Supports multi-GPU (CUDA) and multi-NPU (Ascend 910B) training via Accelerate.
+Retains WALA's native objective (action + alignment + decode losses) while
+updating only the 81,395,724 VID-Policy parameters:
 - 504 ``language_lora`` tensors (66,060,288 params, lr=5e-6)
 - 25 projector tensors: ``shared_proj``, ``k_proj``, ``v_proj`` (15,335,424 params, lr=5e-5)
 - 12 FP32 scalar ``gate_raw`` tensors (12 params, lr=5e-5, weight_decay=0.0, clamped to [0, 1])
 
-Fixes the legacy hardcoded prompt mapping:
-  ``--prompt-mode auto`` (default) passes natural-language instructions verbatim
-  to MiniMax-H3 and only applies the legacy 24-task canonical map when given
-  RoboCasa task class IDs (e.g., ``PosttrainPnPNovelFrom...SplitA``).
+Use ``--prompt-mode auto`` (default) or ``natural`` for natural-language task
+instructions, or ``canonical`` for the 24-task RoboCasa class-ID mapping.
 """
 from __future__ import annotations
 

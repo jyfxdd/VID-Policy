@@ -481,7 +481,7 @@ class H3FeatureClient:
 
 
 class H3InProcessBlock0Client:
-    """In-process H3 block0 extractor for the NPU8 v5.2 path."""
+    """In-process MiniMax-H3 clean-latent feature extractor."""
 
     def __init__(
         self,
@@ -526,9 +526,10 @@ class H3InProcessBlock0Client:
         if str(self.comfy_root) not in sys.path:
             sys.path.insert(0, str(self.comfy_root))
         if self.unet_name == "minimax_h3_fl2va_int8_convrot.safetensors":
-            from vid_policy.h3_runtime.h3_npu_quant_compat import install
+            if hasattr(torch, "npu") and torch.npu.is_available():
+                from vid_policy.h3_runtime.h3_npu_quant_compat import install
 
-            self._quant_kernel_counts = install()
+                self._quant_kernel_counts = install()
         os.environ.setdefault("DIAL_H3_FEATURE_ALLOWED_ROOT", str(self.feature_dir))
         os.environ.setdefault("H3_BACKBONE_LABEL", "MiniMax-H3-FL2VA-INT8" if "int8" in self.unet_name else "MiniMax-H3-FL2VA-bf16")
         old_argv = list(sys.argv)

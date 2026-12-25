@@ -1,62 +1,85 @@
-# VID-Policy: Scaling Vision-Language-Action Models with Video Generative Priors
+<div align="center">
 
-[![ICLR 2027](https://img.shields.io/badge/ICLR-2027-blue.svg)](https://iclr.cc/)
-[![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
+# Scaling Vision-Language-Action Models with Video Generative Priors
 
-Official implementation and released **WALA + MiniMax-H3** checkpoints for **VID-Policy** (*Scaling Vision-Language-Action Models with Video Generative Priors*, ICLR 2027).
+**Zhiyu Zhu**<sup>\*†</sup> &nbsp;&nbsp; **Xu Dong Zhang**<sup>\*</sup>
 
-**Authors:** Zhiyu Zhu\*†, Xu Dong Zhang\*  
-**Affiliation:** City University of Hong Kong (Dongguan)  
-*\* Equal contribution. † Corresponding author.*
+City University of Hong Kong (Dongguan)  
+<sup>\*</sup>Equal contribution &nbsp;&nbsp; <sup>†</sup>Corresponding author
 
-<p align="center">
-  <img src="assets/figure1_overview.png" width="96%" alt="VID-Policy Overview"/>
-</p>
+[![ICLR 2027](https://img.shields.io/badge/ICLR-2027-2563eb?style=flat-square)](https://iclr.cc/)
+[![Checkpoints](https://img.shields.io/badge/Checkpoints-v1.0.0-059669?style=flat-square)](https://github.com/jyfxdd/VID-Policy/releases/tag/v1.0.0)
+[![Python](https://img.shields.io/badge/Python-3.10%2B-3776ab?style=flat-square)](https://www.python.org/)
+[![License: MIT](https://img.shields.io/badge/License-MIT-64748b?style=flat-square)](LICENSE)
 
-<p align="center">
-  <img src="assets/figure2_method.png" width="96%" alt="VID-Policy Method"/>
-</p>
+<br>
 
----
+<img src="assets/figure1_overview.png" width="95%" alt="VID-Policy Overview"/>
 
-## Highlights
+*VID-Policy transfers history-conditioned representations from a frozen video generative model into a pretrained VLA via gated additive attention—without sampling future frames or replacing the action generator.*
 
-- **Zero future-frame sampling:** Extracts clean-latent hidden states from 4 observed history frames `(t-6, t-4, t-2, t)` using a frozen MiniMax-H3 DiT (single partial forward, 0 denoising steps).
-- **Gated additive attention:** Projects H3 blocks `(12, 14, 16, 19, 21, 23, 25, 27, 29, 32, 34, 36)` into keys/values for Qwen3-VL language layers `(12, 14, ..., 34)` with separately normalized attention and zero-initialized FP32 scalar gates in `[0, 1]`.
-- **Compact delta weights (`155.6 MB`):** Only **81,395,724** trainable parameters (`66.06M` rank-32 VLM-LoRA + `15.34M` bottleneck projector + `12` scalar gates), distributed cleanly on top of the frozen upstream WALA checkpoint.
-- **Exact `3.80×` H3 speedup:** Includes static-context caches (`adaln_proj`, `token_refiner`, RoPE table) that produce bitwise-identical actions (Appendix F.1).
-- **Fixed natural-language prompt routing:** Fixes the legacy RoboCasa hardcoded `"can"` mapping by passing arbitrary natural-language instructions directly to MiniMax-H3 by default (`--prompt-mode auto` / `natural`), while preserving `--prompt-mode canonical` for exact reproduction of the released checkpoints.
+</div>
 
 ---
 
-## RoboCasa-GR1-Tabletop Results (24 Tasks × 50 Episodes)
+## News
 
-| Policy Configuration | Trainable Params | H3 Prompt Mode | Success Rate (SR) |
-| :--- | :---: | :---: | :---: |
-| Native WALA (our re-implementation) | 0 | — | 70.50% (846 / 1,200) |
-| + rank-32 LoRA only | 66.06M | — | 70.75% (849 / 1,200) |
-| **VID-Policy (20% data, `step12000`)**, video OFF | 81.40M | `canonical` | 69.00% (828 / 1,200) |
-| **VID-Policy (20% data, `step12000`)**, video ON | 81.40M | `canonical` | **72.33%** (868 / 1,200) |
-| **VID-Policy (50% data, `step25400`)**, video ON | 81.40M | `canonical` | **73.33%** (880 / 1,200) |
-
-In matched closed-loop timing (10 fixed task–seed episodes, Ascend 910B3), **Optimized VID-Policy** reduces mean H3 core latency from `1.171 s` to **`0.308 s` (`3.80×`)** and mean episode wall-clock time from `69.33 s` to **`55.55 s` (`−19.9%` vs. Native WALA)** with `10/10` success.
+- **[2026.12]** *VID-Policy* has been accepted to **ICLR 2027**! We release the WALA + MiniMax-H3 training/evaluation code and pretrained checkpoints (`v1.0.0`).
 
 ---
 
-## Released Checkpoints
+## Method
 
-Both checkpoints are **complete delta packages** (`541` tensors = `81,395,724` trainable params: `504` LoRA + `25` projector + `12` gates, `163,131,962` bytes each) available in [GitHub Releases `v1.0.0`](https://github.com/jyfxdd/VID-Policy/releases/tag/v1.0.0):
+<div align="center">
+  <img src="assets/figure2_method.png" width="95%" alt="VID-Policy Architecture"/>
+</div>
 
-| File | Step | Data | RoboCasa 24×50 SR | SHA-256 |
-| :--- | :---: | :---: | :---: | :--- |
-| `vid_policy_wala_h3_step25400.pt` | `25400` | 50% | **73.33%** | `819bcbca90a5cef991c20d8f7f2f3ca3d863366b05be4e6e0f9ff5dca128f88e` |
-| `vid_policy_wala_h3_step12000.pt` | `12000` | 20% | **72.33%** | `d859aa3d92651a2b1cb5af673227d7d044131cb75ea3ec526980ee9cbe3634ad` |
-
-> Each delta overlays on top of the frozen upstream **Native WALA GR1** checkpoint (`native_sha256: 3160da6fb886d4bea25595196927a554df3f0d40af84782694e18d0eea91f07d`). Verify downloads against `SHA256SUMS.txt`.
+- **Single-pass video prior extraction:** Four observed history frames at offsets `(t-6, t-4, t-2, t)` are encoded by the frozen MiniMax-H3 VAE and passed through a single clean-latent DiT forward (`τ_diff = 1000.0`, zero denoising iterations), harvesting 12 intermediate blocks `(12, 14, 16, 19, 21, 23, 25, 27, 29, 32, 34, 36)`.
+- **Gated additive attention:** A lightweight bottleneck (`5376 → 512`) and per-layer K/V heads (`512 → 1024`) inject video-derived keys and values into Qwen3-VL language layers `(12, 14, ..., 34)`. Separate softmax normalization preserves native attention mass, and zero-initialized FP32 scalar gates (`[0, 1]`) preserve the pretrained policy at step 0.
+- **Parameter-efficient adaptation:** Only **81.40M** parameters are updated (`66.06M` rank-32 VLM-LoRA + `15.34M` projector & gates), keeping both the video generator and base VLA weights frozen.
 
 ---
 
-## Installation
+## Main Results
+
+Full **RoboCasa-GR1-Tabletop** evaluation across all 24 tasks × 50 fixed-seed episodes (`1,200` episodes per method):
+
+| Method | Trainable Params | RoboCasa-GR1 SR (%) |
+| :--- | :---: | :---: |
+| Native WALA (re-implementation) | 0 | 70.50 (846 / 1,200) |
+| + rank-32 VLM-LoRA only | 66.06M | 70.75 (849 / 1,200) |
+| **VID-Policy (20% data)**, video OFF | 81.40M | 69.00 (828 / 1,200) |
+| **VID-Policy (20% data)**, video ON | 81.40M | **72.33** (868 / 1,200) |
+| **VID-Policy (50% data)**, video ON | 81.40M | **73.33** (880 / 1,200) |
+
+> **Inference efficiency (Appendix F.1):** Combining 4-frame batching, vectorized indexing, and static-context caching (`--optimize-h3`) reduces MiniMax-H3 core latency from `1.171 s` to **`0.308 s` (`3.80×`)** and cuts mean closed-loop episode wall time by **`19.9%`** vs. Native WALA (`55.55 s` vs. `69.33 s`, `10/10` success on matched episodes).
+
+---
+
+## Model Zoo
+
+We release compact **155.6 MB delta checkpoints** (`541` tensors = `81,395,724` trainable parameters) that overlay directly onto the frozen upstream **Native WALA GR1** checkpoint:
+
+| Checkpoint | Data | RoboCasa 24×50 SR | Size | Download |
+| :--- | :---: | :---: | :---: | :---: |
+| `vid_policy_wala_h3_step25400.pt` | 50% | **73.33%** | 155.6 MB | [Release v1.0.0](https://github.com/jyfxdd/VID-Policy/releases/download/v1.0.0/vid_policy_wala_h3_step25400.pt) |
+| `vid_policy_wala_h3_step12000.pt` | 20% | **72.33%** | 155.6 MB | [Release v1.0.0](https://github.com/jyfxdd/VID-Policy/releases/download/v1.0.0/vid_policy_wala_h3_step12000.pt) |
+
+<details>
+<summary>Checksums &amp; base checkpoint identity (click to expand)</summary>
+
+- Base Native WALA GR1 checkpoint SHA-256: `3160da6fb886d4bea25595196927a554df3f0d40af84782694e18d0eea91f07d`
+- `vid_policy_wala_h3_step25400.pt`: `819bcbca90a5cef991c20d8f7f2f3ca3d863366b05be4e6e0f9ff5dca128f88e`
+- `vid_policy_wala_h3_step12000.pt`: `d859aa3d92651a2b1cb5af673227d7d044131cb75ea3ec526980ee9cbe3634ad`
+- Full manifest: [`SHA256SUMS.txt`](https://github.com/jyfxdd/VID-Policy/releases/download/v1.0.0/SHA256SUMS.txt)
+
+</details>
+
+---
+
+## Getting Started
+
+### 1. Installation
 
 ```bash
 git clone https://github.com/jyfxdd/VID-Policy.git
@@ -65,38 +88,17 @@ pip install -e .
 pip install -r requirements.txt
 ```
 
-You also need:
-1. **Upstream WALA** (`wala` package installed on `PYTHONPATH`) and the released **Native WALA GR1** checkpoint + `dataset_statistics.json`.
+**External prerequisites:**
+1. Upstream **WALA** (`wala` importable on `PYTHONPATH`) with its released **Native WALA GR1** checkpoint and `dataset_statistics.json`.
 2. **Qwen3-VL-4B-Instruct** weights.
-3. **MiniMax-H3** (`minimax_h3_fl2va_int8_convrot.safetensors`, `qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors`, `minimax_h3_video_vae_fp16.safetensors`) and a local **ComfyUI** checkout.
-   - Set environment variables:
-     ```bash
-     export COMFYUI_ROOT=/path/to/ComfyUI
-     export H3_MODEL_ROOT=/path/to/MiniMax-H3
-     ```
-   - The bundled custom node at `vid_policy/h3_runtime/comfy_custom_node/dial_h3_feature_capture/` is loaded automatically if not already placed inside `$COMFYUI_ROOT/custom_nodes/`.
+3. **MiniMax-H3** weights (`minimax_h3_fl2va_int8_convrot.safetensors`, `qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors`, `minimax_h3_video_vae_fp16.safetensors`) and a local **ComfyUI** installation:
+   ```bash
+   export COMFYUI_ROOT=/path/to/ComfyUI
+   export H3_MODEL_ROOT=/path/to/MiniMax-H3
+   ```
+   *(The bundled H3 capture node in `vid_policy/h3_runtime/comfy_custom_node/dial_h3_feature_capture/` is loaded automatically.)*
 
-*(On Ascend 910B NPUs, `vid_policy/h3_runtime/h3_npu_quant_compat.py` is enabled automatically for INT8/FP8 weights. On CUDA GPUs, standard PyTorch/ComfyUI kernels are used.)*
-
----
-
-## Prompt Handling Fix (`--prompt-mode`)
-
-The original RoboCasa LeRobot datasets store **task class IDs** (e.g., `PosttrainPnPNovelFromCuttingboardToBasketSplitA`) in `example["lang"]`. To reuse cached H3 text conditionings across the 18 novel pick-and-place tasks, the historical training script mapped all of them with `"can"` as the object noun.
-
-In this open-source release, `vid_policy.resolve_h3_prompt()` supports three explicit modes:
-
-| Mode | Behavior | When to use |
-| :--- | :--- | :--- |
-| **`auto`** *(default)* | Passes any natural-language instruction straight through to MiniMax-H3 (stripping optional `"unlocked_waist: "`). Maps legacy RoboCasa class IDs via `canonical_h3_prompt()`. | Recommended default for both new tasks and legacy IDs |
-| **`natural`** | Always passes cleaned natural-language instructions verbatim to MiniMax-H3. | Training or inference on new datasets with real object names |
-| **`canonical`** | Strictly enforces the legacy 24-task RoboCasa mapping. | Exact reproduction of released `step12000` / `step25400` checkpoints |
-
----
-
-## Usage
-
-### 1. Single-Chunk Inference Demo
+### 2. Inference
 
 ```bash
 python scripts/infer_demo.py \
@@ -109,11 +111,11 @@ python scripts/infer_demo.py \
   --optimize-h3
 ```
 
-Add `--video-off` to run the same adapted policy with the H3 video branch disabled.
+Pass `--video-off` to evaluate the same adapted checkpoint with the video branch disabled.
 
-### 2. Training (Multi-GPU / Multi-NPU via Accelerate)
+### 3. Training
 
-Edit placeholder paths in `configs/wala_h3_r32_train.yaml`, then launch:
+Update the dataset and pretrained model paths in `configs/wala_h3_r32_train.yaml`, then launch with Accelerate (supports both CUDA GPUs and Ascend NPUs):
 
 ```bash
 accelerate launch --num_processes 8 scripts/train_wala_h3.py \
@@ -124,9 +126,9 @@ accelerate launch --num_processes 8 scripts/train_wala_h3.py \
   --max-steps 25400
 ```
 
-Compact `155.6 MB` delta checkpoints are saved automatically under `output_dir/checkpoints/`.
+Compact delta checkpoints are saved periodically under `output_dir/checkpoints/`.
 
-### 3. RoboCasa-GR1-Tabletop Evaluation (24 × 50)
+### 4. RoboCasa-GR1 Evaluation
 
 ```bash
 python scripts/eval_robocasa.py \
@@ -139,32 +141,40 @@ python scripts/eval_robocasa.py \
   --optimize-h3
 ```
 
+> **Prompt mode note:** Use `--prompt-mode canonical` to reproduce the exact RoboCasa-GR1 24×50 benchmark scores of the released `step12000` / `step25400` checkpoints (matching their cached 24-task conditioning prompts). Use the default `auto` or `natural` mode when training or running inference with arbitrary natural-language instructions.
+
 ---
 
-## Repository Structure
+## Project Structure
 
 ```text
 VID-Policy/
-├── assets/                       # Paper overview and method diagrams
-├── configs/
-│   └── wala_h3_r32_train.yaml    # Clean WALA+H3 rank-32 training config
+├── assets/                   # Overview and method figures
+├── configs/                  # Training configuration (WALA + H3, rank-32 LoRA)
 ├── vid_policy/
-│   ├── h3_language_fusion.py     # 12-layer gated additive attention + 36-layer rank-32 LoRA (81.40M)
-│   ├── h3_visual_fusion.py       # Visual-attention variant + fixed resolve_h3_prompt()
-│   ├── checkpoint_utils.py       # Delta checkpoint save/load + SHA-256 verification
-│   ├── wala_patch.py             # Non-invasive hook attaching VID-Policy to upstream WALA
-│   └── h3_runtime/               # In-process MiniMax-H3 extractor, NPU compat, 3.80x static cache & ComfyUI node
+│   ├── h3_language_fusion.py # 12-layer gated additive attention + rank-32 VLM-LoRA
+│   ├── h3_visual_fusion.py   # Visual-attention variant & prompt routing
+│   ├── checkpoint_utils.py   # Delta checkpoint loading, saving & SHA-256 verification
+│   ├── wala_patch.py         # Non-invasive hook onto upstream WALA
+│   └── h3_runtime/           # In-process H3 extractor, static-context cache & ComfyUI node
 ├── scripts/
-│   ├── train_wala_h3.py          # Clean Accelerate DDP training script
-│   ├── infer_demo.py             # Minimal single-chunk inference demo
-│   └── eval_robocasa.py          # RoboCasa-GR1-Tabletop 24x50 evaluation script
-└── tests/
-    └── test_prompt_and_structure.py
+│   ├── train_wala_h3.py      # Multi-GPU / Multi-NPU training script
+│   ├── infer_demo.py         # Single-chunk inference demo
+│   └── eval_robocasa.py      # RoboCasa-GR1-Tabletop 24×50 evaluation harness
+└── tests/                    # Prompt & structure unit tests
 ```
 
 ---
 
+## Acknowledgements
+
+This codebase builds on [WALA](https://github.com/), [MiniMax-H3](https://huggingface.co/), [Qwen3-VL](https://huggingface.co/Qwen), [ComfyUI](https://github.com/comfyanonymous/ComfyUI), and [RoboCasa](https://robocasa.ai/). We thank the authors for open-sourcing their models and benchmarks.
+
+---
+
 ## Citation
+
+If you find this work useful, please cite:
 
 ```bibtex
 @inproceedings{zhu2027vidpolicy,
@@ -177,4 +187,4 @@ VID-Policy/
 
 ## License
 
-This project is released under the [MIT License](LICENSE).
+Released under the [MIT License](LICENSE).

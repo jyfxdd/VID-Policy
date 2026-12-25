@@ -1,15 +1,13 @@
-"""MiniMax-H3 visual-side K/V injection and prompt resolution for WALA Qwen3-VL.
+"""MiniMax-H3 visual-side K/V injection and prompt routing for WALA Qwen3-VL.
 
-Fixes the original prompt-mapping limitation:
-- ``prompt_mode="auto"`` (default): maps legacy RoboCasa task class IDs
-  (e.g. ``PosttrainPnPNovelFromCuttingboardToBasketSplitA``) via
-  :func:`canonical_h3_prompt`, and passes any real natural-language instruction
-  straight through to the MiniMax-H3 text encoder (stripping an optional
-  ``"unlocked_waist: "`` prefix).
-- ``prompt_mode="natural"``: always passes cleaned natural-language
-  instructions verbatim to H3 (supports arbitrary tasks and objects).
-- ``prompt_mode="canonical"``: strictly uses the original 24-task RoboCasa
-  mapping to reproduce the released ``step12000`` / ``step25400`` checkpoints.
+Supports three text-conditioning modes via :func:`resolve_h3_prompt`:
+- ``"auto"`` (default): passes free-form natural-language instructions directly
+  to MiniMax-H3 (stripping an optional ``"unlocked_waist: "`` prefix) and maps
+  RoboCasa task class IDs (e.g. ``PosttrainPnPNovelFrom...SplitA``) via
+  :func:`canonical_h3_prompt`.
+- ``"natural"``: always passes cleaned natural-language text verbatim.
+- ``"canonical"``: applies the 24-task RoboCasa class-ID mapping used during
+  training of the released ``step12000`` / ``step25400`` checkpoints.
 """
 from __future__ import annotations
 
