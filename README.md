@@ -8,7 +8,7 @@ City University of Hong Kong (Dongguan)
 <sup>\*</sup>Equal contribution &nbsp;&nbsp; <sup>†</sup>Corresponding author
 
 [![ICLR 2027](https://img.shields.io/badge/ICLR-2027-2563eb?style=flat-square)](https://iclr.cc/)
-[![Checkpoints](https://img.shields.io/badge/Checkpoints-v1.0.0-059669?style=flat-square)](https://github.com/jyfxdd/VID-Policy/releases/tag/v1.0.0)
+[![Checkpoints](https://img.shields.io/badge/Checkpoints-Download-059669?style=flat-square)](https://github.com/jyfxdd/VID-Policy/releases)
 [![Python](https://img.shields.io/badge/Python-3.10%2B-3776ab?style=flat-square)](https://www.python.org/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-64748b?style=flat-square)](LICENSE)
 
@@ -24,7 +24,7 @@ City University of Hong Kong (Dongguan)
 
 ## News
 
-- **[2026.12]** *VID-Policy* has been accepted to **ICLR 2027**! We release the WALA + MiniMax-H3 training/evaluation code and pretrained checkpoints (`v1.0.0`).
+- **[2026.12]** *VID-Policy* has been accepted to **ICLR 2027**! We release the WALA + MiniMax-H3 training/evaluation code and pretrained checkpoints.
 
 ---
 
@@ -62,8 +62,8 @@ We release compact **155.6 MB delta checkpoints** (`541` tensors = `81,395,724` 
 
 | Checkpoint | Data | RoboCasa 24×50 SR | Size | Download |
 | :--- | :---: | :---: | :---: | :---: |
-| `vid_policy_wala_h3_step25400.pt` | 50% | **73.33%** | 155.6 MB | [Release v1.0.0](https://github.com/jyfxdd/VID-Policy/releases/download/v1.0.0/vid_policy_wala_h3_step25400.pt) |
-| `vid_policy_wala_h3_step12000.pt` | 20% | **72.33%** | 155.6 MB | [Release v1.0.0](https://github.com/jyfxdd/VID-Policy/releases/download/v1.0.0/vid_policy_wala_h3_step12000.pt) |
+| `vid_policy_wala_h3_step25400.pt` | 50% | **73.33%** | 155.6 MB | [Download](https://github.com/jyfxdd/VID-Policy/releases/download/v1.0.0/vid_policy_wala_h3_step25400.pt) |
+| `vid_policy_wala_h3_step12000.pt` | 20% | **72.33%** | 155.6 MB | [Download](https://github.com/jyfxdd/VID-Policy/releases/download/v1.0.0/vid_policy_wala_h3_step12000.pt) |
 
 <details>
 <summary>Checksums &amp; base checkpoint identity (click to expand)</summary>
@@ -141,7 +141,7 @@ python scripts/eval_robocasa.py \
   --optimize-h3
 ```
 
-> **Prompt mode note:** Use `--prompt-mode canonical` to reproduce the exact RoboCasa-GR1 24×50 benchmark scores of the released `step12000` / `step25400` checkpoints (matching their cached 24-task conditioning prompts). Use the default `auto` or `natural` mode when training or running inference with arbitrary natural-language instructions.
+> **Note:** Use `--prompt-mode canonical` when evaluating with RoboCasa task class IDs, or the default `auto` / `natural` mode for free-form natural-language instructions.
 
 ---
 

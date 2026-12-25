@@ -79,10 +79,9 @@ vid_policy:
   lora_alpha: 32
   history_offsets: [6, 4, 2, 0]
   # Prompt handling for MiniMax-H3 text conditioning:
-  #   "auto"      - pass natural-language instructions directly; map RoboCasa
-  #                 class IDs (e.g. PosttrainPnPNovelFrom...SplitA) via canonical map
+  #   "auto"      - pass natural-language instructions directly; map RoboCasa task class IDs
   #   "natural"   - always pass cleaned natural-language instructions verbatim
-  #   "canonical" - strict 24-task RoboCasa mapping (reproduces released step25400/12000)
+  #   "canonical" - map RoboCasa task class IDs to canonical prompts
   prompt_mode: auto
   h3_unet_name: minimax_h3_fl2va_int8_convrot.safetensors
   enable_static_context_cache: true

@@ -1,4 +1,4 @@
-"""Unit tests verifying prompt resolution fixes and repository structure."""
+"""Unit tests for prompt routing and repository structure."""
 from pathlib import Path
 import sys
 
@@ -66,12 +66,12 @@ def test_resolve_h3_prompt_behavior() -> None:
                     exec(compile(ast.Module([node], []), "h3_visual_fusion.py", "exec"), ns)
         resolve_h3_prompt = ns["resolve_h3_prompt"]
 
-    # Real natural-language instructions pass through verbatim (no hardcoded "can"!)
+    # Natural-language instructions pass through directly
     nl = "unlocked_waist: pick the bell pepper from the cutting board and place it in the basket"
     assert resolve_h3_prompt(nl, "auto") == "pick the bell pepper from the cutting board and place it in the basket"
     assert resolve_h3_prompt(nl, "natural") == "pick the bell pepper from the cutting board and place it in the basket"
 
-    # Legacy RoboCasa class IDs map properly in auto and canonical modes
+    # RoboCasa task class IDs map to canonical prompts
     tid = "PosttrainPnPNovelFromCuttingboardToBasketSplitA"
     assert resolve_h3_prompt(tid, "auto") == "pick the can from the cutting board and place it in the basket"
     assert resolve_h3_prompt(tid, "canonical") == "pick the can from the cutting board and place it in the basket"

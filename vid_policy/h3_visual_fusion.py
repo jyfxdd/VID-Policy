@@ -245,14 +245,7 @@ def _is_robocasa_task_id(instruction: str) -> bool:
 
 
 def canonical_h3_prompt(instruction: str) -> str:
-    """Legacy 24-task RoboCasa class-ID -> cached H3 prompt mapping.
-
-    Retained solely for reproducing the released ``step12000`` / ``step25400``
-    checkpoints. For the 18 ``PosttrainPnPNovelFrom*To*SplitA`` task classes,
-    the original cached training prompt used ``"can"`` as the object noun.
-    For new training or arbitrary natural-language instructions, use
-    :func:`resolve_h3_prompt` with ``prompt_mode="natural"`` or ``"auto"``.
-    """
+    """Map RoboCasa task class IDs to natural-language task prompts."""
     text = instruction.strip()
     if text.startswith(_UNLOCKED_PREFIX):
         text = text[len(_UNLOCKED_PREFIX):]
